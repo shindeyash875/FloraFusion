@@ -92,7 +92,7 @@ application:
       pickup-location: ${SHIPROCKET_PICKUP_LOCATION:Primary}
 
   campaign:
-    authorized-test-recipient: ${CAMPAIGN_TEST_RECIPIENT:srushti.h.kale2004@gmail.com}
+    authorized-test-recipient: ${CAMPAIGN_TEST_RECIPIENT:owner@example.com}
 
   n8n:
     webhook-url: ${N8N_WEBHOOK_URL:}

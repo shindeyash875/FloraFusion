@@ -60,8 +60,8 @@ class ShiprocketShippingServiceTest {
     private Order createSampleOrder() {
         User user = User.builder()
                 .id(UUID.randomUUID())
-                .email("srushti@florafusion.com")
-                .name("Srushti Kale")
+                .email("yash@florafusion.com")
+                .name("Yash Shinde")
                 .build();
 
         Category plantsCategory = Category.builder()
@@ -89,7 +89,7 @@ class ShiprocketShippingServiceTest {
                 .paymentMethod("Razorpay")
                 .paymentStatus("COMPLETED")
                 .orderStatus("Placed")
-                .shippingAddressSnapshot("{\"name\":\"Srushti Kale\",\"phone\":\"9876543210\",\"address\":\"Baner Road, Flat 402\",\"city\":\"Pune\",\"state\":\"Maharashtra\",\"pincode\":\"411045\"}")
+                .shippingAddressSnapshot("{\"name\":\"Yash Shinde\",\"phone\":\"9876543210\",\"address\":\"Baner Road, Flat 402\",\"city\":\"Pune\",\"state\":\"Maharashtra\",\"pincode\":\"411045\"}")
                 .createdAt(Instant.now())
                 .items(new ArrayList<>())
                 .build();
@@ -130,14 +130,14 @@ class ShiprocketShippingServiceTest {
 
         assertNotNull(req);
         assertEquals("FF-20261007-001", req.order_id());
-        assertEquals("Srushti", req.billing_customer_name());
-        assertEquals("Kale", req.billing_last_name());
+        assertEquals("Yash", req.billing_customer_name());
+        assertEquals("Shinde", req.billing_last_name());
         assertEquals("Baner Road, Flat 402", req.billing_address());
         assertEquals("Pune", req.billing_city());
         assertEquals("Maharashtra", req.billing_state());
         assertEquals("411045", req.billing_pincode());
         assertEquals("9876543210", req.billing_phone());
-        assertEquals("srushti@florafusion.com", req.billing_email());
+        assertEquals("yash@florafusion.com", req.billing_email());
         assertEquals("Prepaid", req.payment_method());
         assertEquals(new BigDecimal("899.00"), req.sub_total());
         assertEquals(1, req.order_items().size());

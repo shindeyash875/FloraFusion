@@ -51,7 +51,7 @@ class N8nTriggerServiceTest {
                 .coupon(coupon)
                 .targetCategory("plants")
                 .testMode(true)
-                .testRecipient("srushti.h.kale2004@gmail.com")
+                .testRecipient("owner@example.com")
                 .status("PROCESSING")
                 .build();
     }

@@ -54,32 +54,32 @@ class GoogleAuthServiceTest {
     @Test
     @DisplayName("Google Auth - New user registration creates verified active customer account")
     void loginWithGoogle_NewUser_RegistersSuccessfully() {
-        String testToken = "test_google_token:srushti.test@florafusion.com:Srushti Kale";
+        String testToken = "test_google_token:yash.test@florafusion.com:Yash Shinde";
         GoogleAuthRequest request = new GoogleAuthRequest(testToken, null);
 
-        when(userRepository.findByEmail("srushti.test@florafusion.com")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("yash.test@florafusion.com")).thenReturn(Optional.empty());
         when(passwordEncoder.encode(anyString())).thenReturn("bcrypt_generated_password_hash");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
             User user = invocation.getArgument(0);
             user.setId(UUID.randomUUID());
             return user;
         });
-        when(jwtService.generateToken(any(UserPrincipal.class))).thenReturn("jwt_mock_token_srushti");
+        when(jwtService.generateToken(any(UserPrincipal.class))).thenReturn("jwt_mock_token_yash");
 
         AuthResponse response = authService.loginWithGoogle(request);
 
         assertNotNull(response);
-        assertEquals("jwt_mock_token_srushti", response.token());
-        assertEquals("srushti.test@florafusion.com", response.email());
-        assertEquals("Srushti Kale", response.name());
+        assertEquals("jwt_mock_token_yash", response.token());
+        assertEquals("yash.test@florafusion.com", response.email());
+        assertEquals("Yash Shinde", response.name());
         assertEquals("CUSTOMER", response.role());
         assertTrue(response.emailVerified());
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userCaptor.capture());
         User savedUser = userCaptor.getValue();
-        assertEquals("srushti.test@florafusion.com", savedUser.getEmail());
-        assertEquals("Srushti Kale", savedUser.getName());
+        assertEquals("yash.test@florafusion.com", savedUser.getEmail());
+        assertEquals("Yash Shinde", savedUser.getName());
         assertEquals(Role.CUSTOMER, savedUser.getRole());
         assertTrue(savedUser.isEmailVerified());
         assertEquals("ACTIVE", savedUser.getStatus());

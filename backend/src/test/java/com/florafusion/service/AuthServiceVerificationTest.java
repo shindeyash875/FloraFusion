@@ -64,8 +64,8 @@ class AuthServiceVerificationTest {
     void setUp() {
         sampleUser = User.builder()
                 .id(UUID.randomUUID())
-                .name("Srushti Test")
-                .email("srushti.test@florafusion.com")
+                .name("Yash Test")
+                .email("yash.test@florafusion.com")
                 .passwordHash("encodedHash")
                 .role(Role.CUSTOMER)
                 .status("PENDING_VERIFICATION")
@@ -81,13 +81,13 @@ class AuthServiceVerificationTest {
     @Test
     @DisplayName("1. Register creates PENDING_VERIFICATION user and dispatches 6-digit code")
     void testRegisterFlow() {
-        when(userRepository.existsByEmail("srushti.test@florafusion.com")).thenReturn(false);
+        when(userRepository.existsByEmail("yash.test@florafusion.com")).thenReturn(false);
         when(passwordEncoder.encode(anyString())).thenReturn("hashedPass");
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
         RegisterRequest request = new RegisterRequest(
-                "Srushti Test",
-                "srushti.test@florafusion.com",
+                "Yash Test",
+                "yash.test@florafusion.com",
                 "Password@123",
                 "+91 9890414379"
         );
@@ -109,7 +109,7 @@ class AuthServiceVerificationTest {
         assertFalse(savedUser.isMarketingConsent(), "Marketing consent must default to false unless explicitly opted in");
 
         verify(securityTokenRepository).save(any(SecurityToken.class));
-        verify(emailService).sendVerificationEmail(eq("srushti.test@florafusion.com"), eq("Srushti Test"), anyString());
+        verify(emailService).sendVerificationEmail(eq("yash.test@florafusion.com"), eq("Yash Test"), anyString());
     }
 
     @Test
@@ -119,9 +119,9 @@ class AuthServiceVerificationTest {
         UserPrincipal principal = mock(UserPrincipal.class);
         when(auth.getPrincipal()).thenReturn(principal);
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
-        when(userRepository.findByEmail("srushti.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByEmail("yash.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
 
-        LoginRequest loginRequest = new LoginRequest("srushti.test@florafusion.com", "Password@123");
+        LoginRequest loginRequest = new LoginRequest("yash.test@florafusion.com", "Password@123");
 
         BadRequestException ex = assertThrows(BadRequestException.class, () -> authService.login(loginRequest));
         assertTrue(ex.getMessage().contains("not verified"));
@@ -130,7 +130,7 @@ class AuthServiceVerificationTest {
     @Test
     @DisplayName("3. Verify Email with valid 6-digit code activates user, sends Welcome Email and returns JWT")
     void testVerifyEmailSuccess() {
-        when(userRepository.findByEmail("srushti.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByEmail("yash.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
         when(jwtService.generateToken(any())).thenReturn("jwt-active-session-token");
 
@@ -146,7 +146,7 @@ class AuthServiceVerificationTest {
         )).thenReturn(Optional.of(validToken));
 
         VerifyEmailRequest verifyReq = new VerifyEmailRequest(
-                "srushti.test@florafusion.com",
+                "yash.test@florafusion.com",
                 "123456",
                 null
         );
@@ -160,13 +160,13 @@ class AuthServiceVerificationTest {
         assertTrue(sampleUser.isEmailVerified());
         assertNotNull(validToken.getUsedAt(), "Token must be marked as used");
 
-        verify(emailService).sendWelcomeEmail(eq("srushti.test@florafusion.com"), eq("Srushti Test"));
+        verify(emailService).sendWelcomeEmail(eq("yash.test@florafusion.com"), eq("Yash Test"));
     }
 
     @Test
     @DisplayName("4. Resend verification code enforces 60-second cooldown rate limit")
     void testResendVerificationRateLimit() {
-        when(userRepository.findByEmail("srushti.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByEmail("yash.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
 
         SecurityToken recentToken = SecurityToken.builder()
                 .createdAt(Instant.now().minus(20, ChronoUnit.SECONDS))
@@ -176,7 +176,7 @@ class AuthServiceVerificationTest {
                 sampleUser, SecurityToken.TYPE_EMAIL_VERIFICATION
         )).thenReturn(Optional.of(recentToken));
 
-        ResendVerificationRequest resendReq = new ResendVerificationRequest("srushti.test@florafusion.com");
+        ResendVerificationRequest resendReq = new ResendVerificationRequest("yash.test@florafusion.com");
 
         BadRequestException ex = assertThrows(BadRequestException.class, () -> authService.resendVerification(resendReq));
         assertTrue(ex.getMessage().contains("Please wait"));
@@ -185,7 +185,7 @@ class AuthServiceVerificationTest {
     @Test
     @DisplayName("5. Reset password with valid code updates password and marks token used")
     void testResetPasswordSuccess() {
-        when(userRepository.findByEmail("srushti.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findByEmail("yash.test@florafusion.com")).thenReturn(Optional.of(sampleUser));
         when(passwordEncoder.encode("NewSecretPassword@123")).thenReturn("newHashedPassword");
 
         SecurityToken resetToken = SecurityToken.builder()
@@ -200,7 +200,7 @@ class AuthServiceVerificationTest {
         )).thenReturn(Optional.of(resetToken));
 
         ResetPasswordRequest resetReq = new ResetPasswordRequest(
-                "srushti.test@florafusion.com",
+                "yash.test@florafusion.com",
                 null,
                 "654321",
                 "NewSecretPassword@123"

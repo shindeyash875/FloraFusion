@@ -61,7 +61,7 @@ class CampaignServiceTest {
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(campaignService, "authorizedTestRecipient", "srushti.h.kale2004@gmail.com");
+        ReflectionTestUtils.setField(campaignService, "authorizedTestRecipient", "owner@example.com");
         ReflectionTestUtils.setField(campaignService, "frontendUrl", "https://flura-fusion.vercel.app");
 
         testCampaign = EmailCampaign.builder()
@@ -76,8 +76,8 @@ class CampaignServiceTest {
 
         testUser = User.builder()
                 .id(UUID.randomUUID())
-                .name("Srushti Kale")
-                .email("srushti.h.kale2004@gmail.com")
+                .name("Yash Shinde")
+                .email("owner@example.com")
                 .emailVerified(true)
                 .marketingConsent(true)
                 .unsubscribeToken("secure_unsub_token_12345")
@@ -128,16 +128,16 @@ class CampaignServiceTest {
         when(recipientRepository.existsByCampaignIdAndEmail(any(), any())).thenReturn(false);
         when(campaignRepository.save(any(EmailCampaign.class))).thenAnswer(i -> i.getArgument(0));
         when(recipientRepository.findByCampaignId(any())).thenReturn(List.of(
-                CampaignRecipient.builder().id(UUID.randomUUID()).email("srushti.h.kale2004@gmail.com").status("PENDING").build()
+                CampaignRecipient.builder().id(UUID.randomUUID()).email("owner@example.com").status("PENDING").build()
         ));
         when(n8nTriggerService.triggerWorkflow(any(EmailCampaign.class))).thenReturn(true);
 
-        CampaignResponse response = campaignService.triggerCampaign(testCampaign.getId(), true, "srushti.h.kale2004@gmail.com");
+        CampaignResponse response = campaignService.triggerCampaign(testCampaign.getId(), true, "owner@example.com");
 
         assertNotNull(response);
         assertEquals("PROCESSING", response.getStatus());
         assertTrue(response.isTestMode());
-        assertEquals("srushti.h.kale2004@gmail.com", response.getTestRecipient());
+        assertEquals("owner@example.com", response.getTestRecipient());
         verify(n8nTriggerService, times(1)).triggerWorkflow(any(EmailCampaign.class));
     }
 
@@ -242,10 +242,10 @@ class CampaignServiceTest {
     @DisplayName("Should default to authorized test recipient when testRecipient is null in test mode")
     void testTriggerCampaign_NullTestRecipient_DefaultsToAuthorized() {
         when(campaignRepository.findByIdWithDetails(testCampaign.getId())).thenReturn(Optional.of(testCampaign));
-        when(recipientRepository.existsByCampaignIdAndEmail(any(), eq("srushti.h.kale2004@gmail.com"))).thenReturn(false);
+        when(recipientRepository.existsByCampaignIdAndEmail(any(), eq("owner@example.com"))).thenReturn(false);
         when(campaignRepository.save(any(EmailCampaign.class))).thenAnswer(i -> i.getArgument(0));
         when(recipientRepository.findByCampaignId(any())).thenReturn(List.of(
-                CampaignRecipient.builder().id(UUID.randomUUID()).email("srushti.h.kale2004@gmail.com").status("PENDING").build()
+                CampaignRecipient.builder().id(UUID.randomUUID()).email("owner@example.com").status("PENDING").build()
         ));
         when(n8nTriggerService.triggerWorkflow(any(EmailCampaign.class))).thenReturn(true);
 
@@ -254,7 +254,7 @@ class CampaignServiceTest {
         assertNotNull(response);
         assertEquals("PROCESSING", response.getStatus());
         assertTrue(response.isTestMode());
-        assertEquals("srushti.h.kale2004@gmail.com", response.getTestRecipient());
+        assertEquals("owner@example.com", response.getTestRecipient());
         verify(n8nTriggerService, times(1)).triggerWorkflow(any(EmailCampaign.class));
     }
 

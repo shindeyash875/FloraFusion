@@ -174,7 +174,7 @@ class OrderServiceTest {
                 .id(orderId)
                 .orderNumber("FF-554433")
                 .orderStatus("Placed")
-                .shippingAddressSnapshot("{\"name\":\"Srushti\"}")
+                .shippingAddressSnapshot("{\"name\":\"Yash\"}")
                 .trackingMilestones("[]")
                 .subtotal(new BigDecimal("1299.00"))
                 .totalAmount(new BigDecimal("1299.00"))

@@ -24,7 +24,7 @@ public class HashFixer {
 
             Class.forName("org.postgresql.Driver");
             try (Connection conn = DriverManager.getConnection(rawUrl, user, pass);
-                 PreparedStatement stmt = conn.prepareStatement("UPDATE users SET password_hash = ? WHERE email IN ('admin@florafusion.com', 'srushti@florafusion.com')")) {
+                 PreparedStatement stmt = conn.prepareStatement("UPDATE users SET password_hash = ? WHERE email IN ('admin@florafusion.com', 'yash@florafusion.com')")) {
                 stmt.setString(1, validHash);
                 int updated = stmt.executeUpdate();
                 System.out.println("STATUS: Updated " + updated + " users with valid BCrypt hash.");

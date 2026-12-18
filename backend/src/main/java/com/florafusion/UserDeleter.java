@@ -13,7 +13,8 @@ import java.util.UUID;
 
 public class UserDeleter {
     public static void main(String[] args) {
-        String targetEmail = args.length > 0 ? args[0] : "srushti.h.kale2004@gmail.com";
+        if (args.length == 0 || args[0].isBlank()) throw new IllegalArgumentException("Provide the exact email of the account to delete.");
+        String targetEmail = args[0];
         try {
             Map<String, String> env = loadEnv();
             String user = env.getOrDefault("DATABASE_USERNAME", "postgres");

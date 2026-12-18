@@ -42,7 +42,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Value("${application.frontend.url:${FRONTEND_URL:https://flura-fusion.vercel.app}}")
     private String frontendUrl;
 
-    @Value("${application.campaign.authorized-test-recipient:srushti.h.kale2004@gmail.com}")
+    @Value("${application.campaign.authorized-test-recipient:owner@example.com}")
     private String authorizedTestRecipient;
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
@@ -170,7 +170,7 @@ public class CampaignServiceImpl implements CampaignService {
         if (testMode) {
             String authorizedEmail = (authorizedTestRecipient != null && !authorizedTestRecipient.isBlank())
                     ? authorizedTestRecipient.trim().toLowerCase()
-                    : "srushti.h.kale2004@gmail.com";
+                    : "owner@example.com";
 
             if (testRecipient != null && !testRecipient.isBlank()) {
                 String requestedEmail = testRecipient.trim().toLowerCase();
@@ -193,7 +193,7 @@ public class CampaignServiceImpl implements CampaignService {
             if (targetEmail == null || targetEmail.isBlank()) {
                 targetEmail = (authorizedTestRecipient != null && !authorizedTestRecipient.isBlank())
                         ? authorizedTestRecipient.trim().toLowerCase()
-                        : "srushti.h.kale2004@gmail.com";
+                        : "owner@example.com";
             }
 
             if (!recipientRepository.existsByCampaignIdAndEmail(campaign.getId(), targetEmail)) {

@@ -23,6 +23,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named = "FLORA_RUN_LIVE_EMAIL_TESTS", matches = "true")
 public class LiveResendEmailTest {
 
     private static String loadEnvVariable(String key) {
@@ -44,7 +45,7 @@ public class LiveResendEmailTest {
     }
 
     @Test
-    @DisplayName("Send live Welcome Email to Srushti via Resend API")
+    @DisplayName("Send live Welcome Email to Yash via Resend API")
     void sendLiveWelcomeEmail() throws Exception {
         String apiKey = loadEnvVariable("RESEND_API_KEY");
         org.junit.jupiter.api.Assumptions.assumeTrue(
@@ -68,12 +69,12 @@ public class LiveResendEmailTest {
         EmailServiceImpl emailService = new EmailServiceImpl(resendProvider, templateService, asyncEmailDispatcher);
         ReflectionTestUtils.setField(emailService, "frontendUrl", "http://localhost:3000");
 
-        String recipient = "srushti.h.kale2004@gmail.com";
+        String recipient = "owner@example.com";
 
         // 1. Send Welcome Email
         CompletableFuture<EmailSendResult> welcomeFuture = emailService.sendWelcomeEmail(
                 recipient,
-                "Srushti Kale"
+                "Yash Shinde"
         );
 
         EmailSendResult welcomeResult = welcomeFuture.get();
@@ -85,7 +86,7 @@ public class LiveResendEmailTest {
 
         User user = User.builder()
                 .id(UUID.randomUUID())
-                .name("Srushti Kale")
+                .name("Yash Shinde")
                 .email(recipient)
                 .build();
 
@@ -101,7 +102,7 @@ public class LiveResendEmailTest {
                 .paymentStatus("COMPLETED")
                 .orderStatus("Confirmed")
                 .createdAt(Instant.now())
-                .shippingAddressSnapshot("{\"name\":\"Srushti Kale\",\"phone\":\"+91 9890414379\",\"address\":\"Flora Fusion Studio, Lane 5\",\"city\":\"Pune\",\"state\":\"Maharashtra\",\"pincode\":\"411038\"}")
+                .shippingAddressSnapshot("{\"name\":\"Yash Shinde\",\"phone\":\"+91 9890414379\",\"address\":\"Flora Fusion Studio, Lane 5\",\"city\":\"Pune\",\"state\":\"Maharashtra\",\"pincode\":\"411038\"}")
                 .build();
 
         OrderItem item = OrderItem.builder()

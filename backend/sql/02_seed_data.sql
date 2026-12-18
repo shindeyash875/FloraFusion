@@ -11,7 +11,7 @@
 INSERT INTO users (id, name, email, phone, password_hash, role, status)
 VALUES 
     ('11111111-1111-1111-1111-111111111111', 'Flora Admin', 'admin@florafusion.com', '+91 9876543210', '$2a$10$QlAdLtjqG1qSkDPB9TFfi.dBpb1Nf8D7CiKM9b.NTZg3kZZAFbQ26', 'ADMIN', 'ACTIVE'),
-    ('22222222-2222-2222-2222-222222222222', 'Srushti Kale', 'srushti@florafusion.com', '+91 9123456780', '$2a$10$QlAdLtjqG1qSkDPB9TFfi.dBpb1Nf8D7CiKM9b.NTZg3kZZAFbQ26', 'CUSTOMER', 'ACTIVE')
+    ('22222222-2222-2222-2222-222222222222', 'Yash Shinde', 'yash@florafusion.com', '+91 9123456780', '$2a$10$QlAdLtjqG1qSkDPB9TFfi.dBpb1Nf8D7CiKM9b.NTZg3kZZAFbQ26', 'CUSTOMER', 'ACTIVE')
 ON CONFLICT (email) DO NOTHING;
 
 -- -----------------------------------------------------------------------------

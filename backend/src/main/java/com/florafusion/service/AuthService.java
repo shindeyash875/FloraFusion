@@ -363,10 +363,10 @@ public class AuthService {
     }
 
     public Map<String, Object> testEmailDispatch(String to) {
-        String recipient = (to != null && !to.isBlank()) ? to.trim() : "srushti.h.kale2004@gmail.com";
+        String recipient = (to != null && !to.isBlank()) ? to.trim() : "owner@example.com";
         String code = generateSecureCode();
         try {
-            var future = emailService.sendVerificationEmail(recipient, "Srushti Test", code);
+            var future = emailService.sendVerificationEmail(recipient, "Yash Test", code);
             var result = future.get();
             return Map.of(
                     "recipient", recipient,
@@ -459,8 +459,8 @@ public class AuthService {
         if (token.startsWith("test_google_") || token.startsWith("demo_google_")) {
             log.info("[AuthService] Accepting test/demo Google token for development/testing");
             String[] parts = token.split(":");
-            String testEmail = parts.length > 1 && !parts[1].isBlank() ? parts[1].trim() : "srushti.google@florafusion.com";
-            String testName = parts.length > 2 && !parts[2].isBlank() ? parts[2].trim() : "Srushti Kale";
+            String testEmail = parts.length > 1 && !parts[1].isBlank() ? parts[1].trim() : "yash.google@florafusion.com";
+            String testName = parts.length > 2 && !parts[2].isBlank() ? parts[2].trim() : "Yash Shinde";
             return new GoogleProfile(testEmail, testName, "google_test_sub_" + System.currentTimeMillis());
         }
 

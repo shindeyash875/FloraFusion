@@ -50,8 +50,8 @@ class EmailServiceTest {
     @DisplayName("1. Verification Email should format correctly and be dispatched via provider")
     void testSendVerificationEmail() throws Exception {
         CompletableFuture<EmailSendResult> future = emailService.sendVerificationEmail(
-                "srushti@florafusion.com",
-                "Srushti Kale",
+                "yash@florafusion.com",
+                "Yash Shinde",
                 "test-verify-token-12345"
         );
 
@@ -60,9 +60,9 @@ class EmailServiceTest {
         assertEquals(1, mockEmailProvider.getSentMessages().size());
 
         EmailMessage message = mockEmailProvider.getSentMessages().get(0);
-        assertEquals("srushti@florafusion.com", message.to());
+        assertEquals("yash@florafusion.com", message.to());
         assertTrue(message.subject().contains("Verify your email"));
-        assertTrue(message.htmlBody().contains("Srushti Kale"));
+        assertTrue(message.htmlBody().contains("Yash Shinde"));
         assertTrue(message.htmlBody().contains("test-verify-token-12345"));
         assertTrue(message.htmlBody().contains("http://localhost:3000/verify-email?token=test-verify-token-12345"));
     }
@@ -197,8 +197,8 @@ class EmailServiceTest {
     @DisplayName("6. Password Reset Email should include secure reset link and security advisory")
     void testSendPasswordResetEmail() throws Exception {
         CompletableFuture<EmailSendResult> future = emailService.sendPasswordResetEmail(
-                "srushti@florafusion.com",
-                "Srushti",
+                "yash@florafusion.com",
+                "Yash",
                 "secret-reset-token-xyz"
         );
 
@@ -207,7 +207,7 @@ class EmailServiceTest {
         assertEquals(1, mockEmailProvider.getSentMessages().size());
 
         EmailMessage message = mockEmailProvider.getSentMessages().get(0);
-        assertEquals("srushti@florafusion.com", message.to());
+        assertEquals("yash@florafusion.com", message.to());
         assertTrue(message.subject().contains("Reset your password"));
         assertTrue(message.htmlBody().contains("secret-reset-token-xyz"));
         assertTrue(message.htmlBody().contains("http://localhost:3000/reset-password?token=secret-reset-token-xyz"));
