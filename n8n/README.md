@@ -52,7 +52,7 @@ This directory contains the production-ready n8n Cloud workflow for Flora Fusion
 2. Click **Add Credential** ➔ Search for **SMTP**.
 3. Fill in the connection settings:
    - **Credential Name**: `Flora Fusion Gmail SMTP`
-   - **User**: `srushti.h.kale2004@gmail.com` (Your Gmail address)
+   - **User**: `owner@example.com` (Your Gmail address)
    - **Password**: `<Your 16-character Google App Password>`
    - **Host**: `smtp.gmail.com`
    - **Port**: `465` (or `587`)
@@ -69,7 +69,7 @@ In your n8n Cloud project settings (under **Settings** ➔ **Variables** or Envi
 | `FLORA_BACKEND_URL` | Base URL of Flora Fusion Spring Boot backend | `https://flora-fusion-backend.onrender.com` (or `http://localhost:8080`) |
 | `FLORA_N8N_WEBHOOK_SECRET` | Shared secret to authenticate Spring Boot ➔ n8n webhook calls | `flora_n8n_secret_change_in_production` (strong random string) |
 | `FLORA_INTERNAL_SECRET` | Shared secret for n8n ➔ Spring Boot internal recipient/log APIs | `flora_dev_secret_change_in_production` (strong random string) |
-| `GMAIL_SENDER_EMAIL` | Sender address visible in customer inboxes | `srushti.h.kale2004@gmail.com` |
+| `GMAIL_SENDER_EMAIL` | Sender address visible in customer inboxes | `owner@example.com` |
 
 ---
 
@@ -102,4 +102,4 @@ N8N_INTERNAL_SECRET=flora_dev_secret_change_in_production
 2. **Database Idempotency**: The `campaign_recipients` table enforces `UNIQUE (campaign_id, email)` preventing duplicate sends across workflow retries.
 3. **Throttling**: The workflow includes an explicit 1.5-second wait per recipient, respecting Gmail SMTP limits (safely handling 1–50 recipients without spam triggering).
 4. **Secure Unsubscribe**: Every email contains an unguessable token-based unsubscribe URL (`/unsubscribe?token=...`), ensuring recipients cannot be unsubscribed by malicious third parties.
-5. **Pre-Flight Test Dispatch**: Admins can preview the rendered botanical email and trigger an isolated test send targeting strictly `srushti.h.kale2004@gmail.com` before approving a blast to real subscribers.
+5. **Pre-Flight Test Dispatch**: Admins can preview the rendered botanical email and trigger an isolated test send targeting strictly `owner@example.com` before approving a blast to real subscribers.

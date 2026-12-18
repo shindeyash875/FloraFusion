@@ -120,7 +120,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "srushti.h.kale2004@gmail.com",
+        "fromEmail": "owner@example.com",
         "toEmail": "={{ $json.email }}",
         "subject": "={{ $json.subject }}",
         "html": "={{ $json.personalizedHtml }}",
