@@ -3,7 +3,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CampaignService } from "@/services/campaign.service";
+import { apiFetch } from "@/lib/api";
 
 function UnsubscribeContent() {
   const searchParams = useSearchParams();
@@ -22,7 +22,10 @@ function UnsubscribeContent() {
     let isMounted = true;
     setStatus("loading");
 
-    CampaignService.unsubscribe(token)
+    apiFetch<{ success: boolean; message?: string }>("unsubscribe", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    })
       .then((res) => {
         if (!isMounted) return;
         if (res.success) {

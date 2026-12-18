@@ -39,7 +39,6 @@
 | **Google Authentication** | ✅ Complete | Google OAuth 2.0 real account selection popup/redirect, `/auth/callback` handler, token verification, guest checkout preserved | 100% Tested & Verified (10/10 Auth & E2E) |
 | **Cold-Start & Abort Resilience** | ✅ Complete | 60s client timeout, explicit DOMException abort, sanitized error translation, offline/demo fallback | 100% Tested & Verified |
 | **Multi-Tier Health Endpoints** | ✅ Complete | Spring Boot `/api/v1/health` & `/health` with DB status, Next.js `/api/health`, Actuator `/actuator/health` | 100% Verified (HTTP 200) |
-| **n8n Cloud Promotional Pipeline** | 🔄 Ready for Dispatch | Hosted n8n Cloud + Gmail SMTP, loop pins corrected, $env decoupled, Throttle bypassed | 100% Configured & Ready |
 | **GitHub Remote Sync** | ✅ Synced | Branch `main`, commits pushed | Fully synchronized with `origin/main` |
 
 
@@ -1118,61 +1117,6 @@
 
 ---
 
-### Milestone 43: Production Promotional Email Campaign Automation System (Supabase PostgreSQL + Spring Boot + n8n Cloud + Gmail SMTP)
-- [x] **Preserved Transactional Emails & Strict Pipeline Isolation:**
-  - Guaranteed 100% untouched preservation of existing transactional email flows: Registration OTP (`/api/v1/auth/verify-email`), Welcome email, Forgot/Reset password, Order confirmation with binary PDF Tax Invoice, and Shipping status transit updates.
-  - Kept production email providers (`Brevo` / `Resend` / `JavaMailSender`) intact; promotional campaigns run through a completely isolated pipeline using `n8n Cloud` and `Gmail SMTP`.
-- [x] **Supabase PostgreSQL Schema & Marketing Consent Migration (`V5__email_campaigns_and_marketing_consent.sql`):**
-  - Enhanced `users` table with `marketing_consent BOOLEAN NOT NULL DEFAULT false`, `unsubscribed_at TIMESTAMP WITH TIME ZONE NULL`, and unique `unsubscribe_token VARCHAR(128)`.
-  - Defaulted `marketing_consent` to `false` for all existing and new accounts (strict anti-spam & privacy compliance).
-  - Created `email_campaigns` table for tracking campaign lifecycle states (`DRAFT` ➔ `APPROVED` ➔ `PROCESSING` ➔ `SENT` / `FAILED` / `CANCELLED`), coupon attachments, CTA actions, and aggregate delivery counters.
-  - Created `campaign_recipients` table enforcing `CONSTRAINT uq_campaign_recipient_email UNIQUE (campaign_id, email)` for absolute delivery idempotency across n8n retries.
-- [x] **Spring Boot Campaign Domain Layer & Secure APIs:**
-  - Implemented `CampaignService` and `CampaignServiceImpl` managing lifecycle transitions, eligible recipient queries, approval checks, and atomic delivery logging.
-  - Built `PromotionalEmailTemplateBuilder.java` generating responsive botanical HTML emails matching approved brand tokens (`#173F2B`, `#24583B`, `#A9BDA3`, `#F7F4EC`) with dynamic coupon cards (`FLORA10`, `NATURE20`, `WELCOME50`), CTA buttons, and unguessable token-based unsubscribe URLs.
-  - Created `N8nTriggerService.java` sending campaign trigger webhooks with `X-Flora-Secret: ${N8N_WEBHOOK_SECRET}`.
-  - Built `AdminCampaignController.java` (`/api/v1/admin/campaigns`) guarded by `@PreAuthorize("hasRole('ADMIN')")`.
-  - Built `InternalCampaignController.java` (`/api/v1/internal/campaigns`) guarded by `X-Flora-Internal-Secret: ${N8N_INTERNAL_SECRET}` for recipient fetching and delivery logging without exposing sensitive user credentials.
-  - Built `UnsubscribeController.java` (`/api/v1/unsubscribe`) executing cryptographic token lookup and instant unsubscribe suppression.
-- [x] **Frontend Admin Dashboard Integration (`AdminDashboardView.tsx`):**
-  - Added **📧 Email Campaigns** tab with live eligible subscriber counter badge.
-  - Built `AdminCampaignModal.tsx` for campaign creation with coupon auto-fill.
-  - Built `AdminCampaignPreviewModal.tsx` rendering live email preview in a sandboxed iframe, supporting pre-flight test sends exclusively to `srushti.h.kale2004@gmail.com`, and requiring explicit admin confirmation for live blasts.
-  - Added optional marketing consent checkbox (default unchecked) during user sign-up in `AuthModal.tsx`.
-  - Created customer unsubscribe landing page at `/unsubscribe` (`src/app/unsubscribe/page.tsx`).
-- [x] **Importable n8n Cloud Workflow & Documentation:**
-  - Authored production-ready importable JSON in `n8n/flora_fusion_promotional_email_workflow.json` with signature validation, backend recipient fetch, 1.5s anti-spam throttling, Gmail SMTP sending, and atomic status callbacks.
-  - Authored comprehensive configuration guide in `n8n/README.md` covering Google App Password generation, n8n credentials, environment variables, and activation.
-- [x] **Quality Verification & Test Metrics:**
-  - Backend Unit & Integration Tests: 49/49 PASSED (`mvn test`), including 8/8 in `CampaignServiceTest.java`.
-  - Frontend Test Suite: 17/17 PASSED (`npm test`).
-  - Frontend TypeScript Analysis: 0 errors (`npx tsc --noEmit`).
-  - Next.js ESLint Validation: 0 warnings or errors (`npx next lint`).
-  - Next.js Production Build: 59/59 static & dynamic routes compiled cleanly (`npm run build`).
-
----
-
-### Milestone 44: Live n8n Cloud Deployment, Production Pipeline Debugging & Active Gmail SMTP Configuration
-- [x] **Render Web Service & Supabase PostgreSQL Health:**
-  - Deployed Dockerized Spring Boot 3.3.4 (Java 21) backend on Render (`https://flura-fusion.onrender.com`).
-  - Applied Flyway migration `V5__email_campaigns_and_marketing_consent.sql` to Supabase PostgreSQL (`email_campaigns` and `campaign_recipients`).
-  - Verified system health on `/actuator/health` reporting HTTP 200 `{"status":"UP","components":{"db":{"status":"UP"}}}`.
-- [x] **n8n Cloud Hosted Environment Compatibility:**
-  - Resolved n8n Cloud expression security restriction (`access to env vars denied`) by decoupling all `$env` variables from Node 2 (`Validate Secret & Payload`) and Node 8 (`Send Promotional Email`).
-  - Configured hardcoded default fallbacks for secrets and URLs inside Node 2; configured sender email as `srushti.h.kale2004@gmail.com` in Node 8.
-- [x] **Workflow Batch Loop & Output Routing Resolution:**
-  - Identified and corrected inverted pins on `Split in Batches (1 by 1)` node: Output 0 (`loop`) now directs the recipient batch into the dispatch loop, and Output 1 (`done`) connects to `Aggregate Campaign Summary`.
-  - Bypassed fragile `Has Zero Recipients?` IF node: Directly connected `Deduplicate & Personalize` to `Split in Batches (1 by 1)`, preventing invalid condition evaluation from discarding valid recipient data.
-  - Eliminated `Throttle (1.5s Anti-Spam)` Wait node: Bypassed Wait node that produced runtime unit errors (`Invalid wait unit`), connecting `Split in Batches (1 by 1)` Output 0 directly to `Send Promotional Email (Gmail SMTP)`.
-- [x] **Admin Dashboard Campaign State Handling:**
-  - Documented strict duplicate-dispatch lock when campaign status is `PROCESSING`.
-  - Identified red **Cancel** action button on Admin Dashboard to safely reset stuck campaigns and permit fresh test dispatch.
-- [x] **Repository Synchronization:**
-  - Updated `n8n/flora_fusion_promotional_email_workflow.json` with all pipeline optimizations.
-- [ ] **Next Session Immediate Objective:**
-  - Trigger dispatch on fresh test campaign from Admin Dashboard (`flura-fusion.vercel.app/admin`) and verify final email delivery in `srushti.h.kale2004@gmail.com`.
-
----
 
 ## 🔮 Upcoming Roadmap & Next Steps
 

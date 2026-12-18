@@ -56,7 +56,6 @@ backend/.env*
 *.key
 *.p12
 *.pfx
-.n8n/
 *.sqlite
 *.sqlite-*
 

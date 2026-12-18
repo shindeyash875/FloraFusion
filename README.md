@@ -1,46 +1,151 @@
-# FloraFusion
+# Flora Fusion
 
-Plant-store application with a Next.js storefront, Spring Boot REST API, and PostgreSQL persistence.
+Flora Fusion is a full-stack plant nursery e-commerce application for browsing plants, pots and seeds, managing a cart and wishlist, signing in, placing test orders and downloading invoices. It includes an administration dashboard and an AI plant-shopping assistant.
+
+**Live demo:** [https://florafusion-eta.vercel.app](https://florafusion-eta.vercel.app)
+
+**Repository:** [shindeyash875/FloraFusion](https://github.com/shindeyash875/FloraFusion)
+
+**Status:** Completed and deployed as an academic demo. Payments use Razorpay Test Mode; courier dispatch is guarded for demonstrations. This is not a live commercial checkout.
 
 ## Features
 
-- Product catalog for plants, pots, and seeds.
-- Customer accounts, Google sign-in, shopping cart, wishlist, orders, and PDF invoices.
-- Gemini product recommendations.
-- Transactional email through a configurable provider.
-- Razorpay Test Mode checkout with server-created payment orders, HMAC signature verification, captured-payment checks, and replay protection.
-- Shiprocket API integration. Credentials were checked using authentication only; no real shipment was booked.
-- Optional n8n promotional-email workflow, separate from the core application.
+- Catalog of 31 seeded products across plants, pots and seeds, with search, sorting and category filters.
+- Customer registration, email/password login, Google sign-in and JWT authentication.
+- Shopping cart, wishlist, coupons, order history and downloadable PDF invoices.
+- Razorpay Test Mode checkout with server-created payment orders, signature verification, amount/currency checks and duplicate-payment protection.
+- Flora AI recommendations through Gemini, with local recommendation fallbacks.
+- Transactional email through Resend or another configured provider.
+- Administration for products, stock, prices, categories, offers and orders.
+- Shiprocket integration with a courier-dispatch guard for demonstrations.
 
-## Local setup
+## Technology and hosting
 
-Prerequisites: Node.js, Java 21, Maven, and PostgreSQL. The PowerShell helper defaults to PostgreSQL 18 on Windows; supply its installation path if yours differs.
+| Layer | Technologies | Hosting |
+| --- | --- | --- |
+| Frontend | Next.js 14, React 18, TypeScript, CSS, Zustand | Vercel |
+| Backend | Java 21, Spring Boot 3, Spring Security, Spring Data JPA | Render |
+| Database | PostgreSQL, Flyway migrations | Supabase PostgreSQL |
+| Integrations | Google Identity, Gemini, Razorpay Test Mode, Resend, Shiprocket | Provider APIs |
+
+The browser calls the Spring Boot REST API. The backend handles authentication, database access and provider secrets. Supabase supplies PostgreSQL; the app uses its own Spring Security/JWT authentication.
+
+## Set up and run locally (Windows PowerShell)
+
+### 1. Install prerequisites
+
+Install Git, Node.js 20 LTS, Java JDK 21, Apache Maven and PostgreSQL 18. Add Git, Node and Maven to PATH. Verify:
+
+```powershell
+git --version
+node --version
+npm.cmd --version
+java -version
+mvn.cmd -version
+```
+
+The helper defaults to Java at `C:\Program Files\Java\jdk-21` and PostgreSQL tools at `C:\Program Files\PostgreSQL\18\bin`. Step 4 shows how to override these paths.
+
+### 2. Clone the repository
+
+Run these commands from the directory where you want the project folder:
+
+```powershell
+git clone https://github.com/shindeyash875/FloraFusion.git
+cd FloraFusion
+```
+
+### 3. Install frontend dependencies
+
+```powershell
+npm.cmd ci
+```
+
+Maven downloads backend dependencies during the next step. Dependency manifests and lockfiles are committed; installed dependencies and generated build output are ignored.
+
+### 4. Start the full stack
+
+From the project root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 -BackendPort 8081
 ```
 
-The helper builds the backend, creates a dedicated local PostgreSQL cluster, applies Flyway migrations, verifies the API, and starts or reuses the frontend.
+The helper builds/tests the backend, initializes a dedicated PostgreSQL cluster, applies Flyway migrations, seeds the catalog, then starts the backend and frontend. It creates ignored `backend/.env` and `.env.local` files as needed. **Let the helper generate database configuration first; do not copy the manual database example over it.**
 
-- Storefront: http://localhost:3000
-- REST API: http://localhost:8081/api/v1
-- Swagger UI: http://localhost:8081/swagger-ui.html
+The execution-policy flag applies only to this command, not your saved machine policy. The dedicated cluster uses port `54329` and does not replace your normal PostgreSQL databases. Use a writable checkout and allow time for the first dependency download.
 
-See [LOCAL_SETUP.md](LOCAL_SETUP.md) for credentials and integration setup. Each developer supplies their own keys in ignored local environment files. `owner@example.com` is an example address, not a configured sender or recipient. Configure `CAMPAIGN_TEST_RECIPIENT` explicitly before testing optional campaign delivery.
+If installation paths differ:
 
-## Verification
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 -BackendPort 8081 -JavaHome "C:\path\to\jdk-21" -PostgresBin "C:\path\to\PostgreSQL\bin"
+```
 
-The Razorpay gateway has ten regression cases covering signatures, amount/currency/order matching, capture status, checkout binding, and duplicate confirmation. TypeScript checks and local end-to-end Test Mode checkout were verified during development. Run the backend tests in your own environment after making changes.
+### 5. Open the application
+
+| Service | Address |
+| --- | --- |
+| Storefront | http://localhost:3000 |
+| REST API | http://localhost:8081/api/v1 |
+| API documentation | http://localhost:8081/swagger-ui.html |
+| Backend health | http://localhost:8081/actuator/health |
+
+Development seed accounts are `yash@florafusion.com` and `admin@florafusion.com`, with seed password `Password@123`. Use them only with disposable local data. Change or disable seed accounts before exposing a database containing real customer data.
+
+### 6. Configure provider integrations
+
+The core catalog can run without provider keys. For Google sign-in, Gemini, delivered email and online test payments, obtain your own credentials and edit the ignored files created in step 4. The committed `.env.example` and `backend/.env.example` list configuration names and sample values.
+
+| Feature | Frontend `.env.local` | Backend `backend/.env` |
+| --- | --- | --- |
+| API | `NEXT_PUBLIC_API_URL=http://localhost:8081/api/v1` | Database/JWT settings generated by helper |
+| Google login | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Same ID in `GOOGLE_CLIENT_ID` |
+| Test checkout | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Matching `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` |
+| Gemini | None | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| Resend | None | `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` |
+| Shipping integration | None | `SHIPROCKET_TEST_MODE=true`; API-user credentials for provider authentication |
+
+Authorize `http://localhost:3000` as a JavaScript origin and redirect URI in your Google OAuth client. Add `http://127.0.0.1:3000` too if you use that address. The deployed redirect URI is `https://florafusion-eta.vercel.app/auth/callback`.
+
+Keep private keys/passwords on the backend. `NEXT_PUBLIC_` values are visible in the browser and must never contain secrets. Never commit `.env`, `.env.local`, database files or credentials. Generate a private JWT secret with:
+
+```powershell
+$bytes = New-Object byte[] 48
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+Restart the backend after changing its environment. Rerun the helper to rebuild after backend code changes. `-SkipBuild` reuses an existing JAR when backend code has not changed. See [LOCAL_SETUP.md](LOCAL_SETUP.md) for restart, troubleshooting and manual database setup.
+
+## Deployment
+
+- **Vercel:** import this repository with root `./` and Next.js preset. Set `NEXT_PUBLIC_API_URL=https://florafusion.onrender.com/api/v1`, your Google client ID and Razorpay test key ID. Rebuild when public environment values change.
+- **Render:** Docker web service, root `backend`, Dockerfile `./Dockerfile`. Set `SPRING_PROFILES_ACTIVE=prod`, JDBC `DATABASE_URL`, separate database username/password and a private `JWT_SECRET`.
+- **Supabase:** use Session pooler values. JDBC format: `jdbc:postgresql://YOUR_POOLER_HOST:5432/postgres?sslmode=require`. Keep the password in `DATABASE_PASSWORD`.
+- Set Render's `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` to `https://florafusion-eta.vercel.app`, without a trailing slash. Provider secrets belong in Render's environment.
+
+## Tests and limitations
 
 ```powershell
 cd backend
 mvn.cmd test
+cd ..
+npx.cmd tsc --noEmit
 ```
 
-Live-email tests require an explicit `FLORA_RUN_LIVE_EMAIL_TESTS=true` opt-in. Do not enable them unless you intend to send mail.
+Live-email tests require `FLORA_RUN_LIVE_EMAIL_TESTS=true`; leave that disabled during normal testing. Razorpay live keys are rejected. SHIPROCKET_TEST_MODE is an application guard for courier assignment and pickup, not a provider-hosted sandbox. API order creation can still contact your real Shiprocket account; real courier booking has not been tested. Resend's default test sender restricts recipients; arbitrary customer email requires a verified sending domain. A sleeping backend can take longer to answer the first request.
 
-## Development data
+## Project structure
 
-Demo customer: `yash@florafusion.com`. Demo administrator: `admin@florafusion.com`. The seed password is `Password@123`; use these only for development.
+| Path | Purpose |
+| --- | --- |
+| `src/` | Next.js pages, components, services and styles |
+| `public/` | Static images and assets |
+| `backend/` | Spring Boot API and backend environment example |
+| `backend/src/main/resources/db/migration/` | Flyway schema and seed migrations |
+| `scripts/start-local.ps1` | Windows full-stack startup helper |
+| `.env.example` | Frontend environment example |
 
-No private API keys, real environment files, databases, dependencies, or build output are included. Online payments are deliberately restricted to Razorpay test credentials.
+## Project background
+
+This repository adapts the existing [Flura Fusion application](https://github.com/srushtihkale-creator/flura-fusion). Work in this version includes local full-stack setup, provider configuration, checkout verification improvements, demo personalization, deployment and UI fixes. Existing source notices are retained.
