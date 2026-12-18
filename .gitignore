@@ -44,3 +44,19 @@ backend/target/
 backend/.env*
 *.class
 *.jar
+
+# Private runtime data and local tooling
+**/node_modules/
+**/target/
+**/.next/
+*.log
+.env*
+!.env.example
+!**/.env.example
+*.key
+*.p12
+*.pfx
+.n8n/
+*.sqlite
+*.sqlite-*
+
