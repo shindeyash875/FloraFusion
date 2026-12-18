@@ -10,5 +10,10 @@ public record ValidateOrderRequest(
     @Valid
     List<OrderItemRequest> items,
 
-    String couponCode
-) {}
+    String couponCode,
+    String deliveryMethod
+) {
+    public ValidateOrderRequest(List<OrderItemRequest> items, String couponCode) {
+        this(items, couponCode, "Standard");
+    }
+}

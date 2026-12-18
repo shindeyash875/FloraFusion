@@ -38,8 +38,14 @@ public class OrderController {
         return ResponseEntity.ok(orderService.validateOrder(request));
     }
 
+    @PostMapping("/payment-intent")
+    public ResponseEntity<com.florafusion.service.payment.RazorpayGatewayService.PaymentIntent> preparePayment(
+            @AuthenticationPrincipal UserPrincipal principal, @Valid @RequestBody CreateOrderRequest request) {
+        return ResponseEntity.ok(orderService.preparePayment(request, principal == null ? null : principal.getId()));
+    }
+
     @PostMapping
-    @Operation(summary = "Place customer or guest order with stock deduction and mock payment")
+    @Operation(summary = "Place an order after verified online payment, or unpaid cash on delivery")
     public ResponseEntity<OrderResponse> createOrder(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody CreateOrderRequest request

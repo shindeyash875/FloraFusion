@@ -8,7 +8,7 @@ import com.florafusion.exception.OutOfStockException;
 import com.florafusion.exception.ResourceNotFoundException;
 import com.florafusion.repository.*;
 import com.florafusion.service.email.EmailService;
-import com.florafusion.service.payment.PaymentService;
+import com.florafusion.service.payment.RazorpayGatewayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +35,7 @@ public class OrderService {
     private final UserRepository userRepository;
     private final CartItemRepository cartItemRepository;
     private final CartRepository cartRepository;
-    private final PaymentService paymentService;
+    private final RazorpayGatewayService razorpayGateway;
     private final InvoiceService invoiceService;
     private final EmailService emailService;
     private final ObjectMapper objectMapper;
@@ -120,8 +120,12 @@ public class OrderService {
             }
         }
 
+        if (request.deliveryMethod() != null && !List.of("Standard", "Express").contains(request.deliveryMethod())) {
+            errors.add("Unknown delivery method.");
+        }
         boolean isFree = couponFreeShipping || (subtotal.compareTo(freeShippingThreshold) >= 0);
         BigDecimal shipping = (subtotal.compareTo(BigDecimal.ZERO) == 0 || isFree) ? BigDecimal.ZERO : standardShippingFee;
+        if ("Express".equals(request.deliveryMethod())) { shipping = new BigDecimal("99.00"); isFree = false; }
         BigDecimal total = subtotal.subtract(discount).add(shipping);
         if (total.compareTo(BigDecimal.ZERO) < 0) {
             total = BigDecimal.ZERO;
@@ -232,17 +236,32 @@ public class OrderService {
     }
 
     @Transactional
+    public RazorpayGatewayService.PaymentIntent preparePayment(CreateOrderRequest request, UUID userId) {
+        if ("COD".equalsIgnoreCase(request.paymentMethod())) throw new BadRequestException("Cash on delivery does not need an online payment.");
+        var validation = validateOrder(new ValidateOrderRequest(request.items(), request.couponCode(), request.deliveryMethod()));
+        if (!validation.valid()) throw new BadRequestException(String.join(", ", validation.errors()));
+        return razorpayGateway.create(request, userId, validation.total());
+    }
+
+    @Transactional
     public OrderResponse createOrder(CreateOrderRequest request, UUID userId) {
+        if (!"COD".equalsIgnoreCase(request.paymentMethod())) {
+            String completed = razorpayGateway.completedOrder(request, userId);
+            if (completed != null) return getOrderByIdentifier(completed, userId, false);
+        }
         // Idempotency check
         if (request.idempotencyKey() != null && !request.idempotencyKey().isBlank()) {
             Optional<Order> existing = orderRepository.findByIdempotencyKey(request.idempotencyKey().trim());
             if (existing.isPresent()) {
-                return OrderResponse.fromEntity(existing.get());
+                if (userId != null && existing.get().getUser() != null && userId.equals(existing.get().getUser().getId())) {
+                    return getOrderByIdentifier(existing.get().getOrderNumber(), userId, false);
+                }
+                throw new BadRequestException("The order request key has already been used.");
             }
         }
 
         // Authoritative Stock and Pricing Validation
-        ValidateOrderRequest validateRequest = new ValidateOrderRequest(request.items(), request.couponCode());
+        ValidateOrderRequest validateRequest = new ValidateOrderRequest(request.items(), request.couponCode(), request.deliveryMethod());
         OrderValidationResponse validation = validateOrder(validateRequest);
 
         if (!validation.valid()) {
@@ -250,6 +269,12 @@ public class OrderService {
         }
 
         String orderNumber = "FF-" + (100000 + RANDOM.nextInt(900000));
+
+        boolean cashOnDelivery = "COD".equalsIgnoreCase(request.paymentMethod());
+        if (cashOnDelivery && (request.paymentReference() != null || request.razorpayOrderId() != null || request.razorpaySignature() != null)) {
+            throw new BadRequestException("Cash on delivery cannot include online payment references.");
+        }
+        if (!cashOnDelivery) razorpayGateway.verifyAndConsume(request, userId, validation.total(), orderNumber);
 
         // Decrement inventory atomically
         List<OrderItem> orderItems = new ArrayList<>();
@@ -318,23 +343,10 @@ public class OrderService {
 
         order.setItems(orderItems);
 
-        // Process Payment (Razorpay Payment Reference or Payment Service)
-        if (request.paymentReference() != null && !request.paymentReference().isBlank()) {
+        // Online payments were verified against Razorpay before inventory mutation.
+        if (!cashOnDelivery) {
             order.setPaymentStatus("COMPLETED");
             order.setPaymentTransactionId(request.paymentReference());
-        } else {
-            PaymentService.PaymentResult paymentResult = paymentService.processPayment(
-                    orderNumber,
-                    validation.total(),
-                    request.paymentMethod()
-            );
-
-            if (paymentResult.success()) {
-                order.setPaymentStatus("COMPLETED");
-                order.setPaymentTransactionId(paymentResult.transactionId());
-            } else {
-                order.setPaymentStatus("FAILED");
-            }
         }
 
         order = orderRepository.save(order);

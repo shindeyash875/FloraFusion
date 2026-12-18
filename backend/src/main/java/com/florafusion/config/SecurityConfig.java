@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/coupons/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/plant-care/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/orders/validate").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/orders/payment-intent").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/orders").permitAll() // Supports guest orders
                 .requestMatchers(HttpMethod.GET, "/api/v1/orders/my-orders").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/orders/*").permitAll()
