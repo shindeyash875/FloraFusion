@@ -4,9 +4,10 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFloraStore } from "@/store/useFloraStore";
-import { OrderService } from "@/services/order.service";
+import { OrderService, CreateOrderParams } from "@/services/order.service";
 import { ShippingAddress } from "@/types/cart";
 import { CartService } from "@/services/cart.service";
+import { IS_BACKEND_CONFIGURED } from "@/lib/api";
 
 export function CheckoutPageView() {
   const router = useRouter();
@@ -17,6 +18,9 @@ export function CheckoutPageView() {
   const [deliveryMethod, setDeliveryMethod] = useState<"Standard" | "Express">("Standard");
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "Card" | "NetBanking" | "COD">("UPI");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingPayment, setPendingPayment] = useState<CreateOrderParams | null>(null);
+  const [serverTotals, setServerTotals] = useState<{ subtotal: number; shipping: number; discount: number; total: number } | null>(null);
+  const [validationError, setValidationError] = useState("");
 
   const [address, setAddress] = useState<ShippingAddress>({
     fullName: "",
@@ -39,6 +43,19 @@ export function CheckoutPageView() {
       }));
     }
   }, [user]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!IS_BACKEND_CONFIGURED || cart.length === 0) return;
+    setServerTotals(null);
+    setValidationError("");
+    OrderService.validateCheckout(cart, coupon?.code || null, deliveryMethod).then(result => {
+      if (cancelled) return;
+      if (!result.valid) { setValidationError(result.errors.join(", ")); return; }
+      setServerTotals({ subtotal: Number(result.subtotal), shipping: Number(result.shipping), discount: Number(result.discount), total: Number(result.total) });
+    }).catch(err => { if (!cancelled) setValidationError(err?.message || "Could not validate checkout."); });
+    return () => { cancelled = true; };
+  }, [cart, coupon?.code, deliveryMethod]);
 
   if (!mounted) {
     return (
@@ -65,9 +82,9 @@ export function CheckoutPageView() {
     );
   }
 
-  const totals = CartService.calculateTotals(cart, coupon?.code || null);
-  const deliveryFee = deliveryMethod === "Express" ? 99 : totals.shipping;
-  const finalTotal = totals.subtotal + deliveryFee - totals.discount;
+  const totals = serverTotals || CartService.calculateTotals(cart, coupon?.code || null);
+  const deliveryFee = serverTotals ? serverTotals.shipping : deliveryMethod === "Express" ? 99 : totals.shipping;
+  const finalTotal = serverTotals ? serverTotals.total : totals.subtotal + deliveryFee - totals.discount;
 
   const validateStep1 = () => {
     const errs: Partial<Record<keyof ShippingAddress, string>> = {};
@@ -106,7 +123,22 @@ export function CheckoutPageView() {
   };
 
   const handlePlaceOrder = async () => {
+    if (IS_BACKEND_CONFIGURED && !pendingPayment && !serverTotals) {
+      addToast(validationError || "Please wait for checkout validation.", "error");
+      return;
+    }
     setIsSubmitting(true);
+
+    if (pendingPayment) {
+      try {
+        const order = await OrderService.createOrder(pendingPayment);
+        addOrder(order); clearCart(); setPendingPayment(null);
+        router.push(`/account/orders/${order.orderId}`);
+      } catch (err: any) {
+        addToast(err?.message || "Confirmation failed. Do not pay again; contact support with your payment ID.", "error");
+      } finally { setIsSubmitting(false); }
+      return;
+    }
 
     // If Cash on Delivery, place directly without online popup
     if (paymentMethod === "COD") {
@@ -138,20 +170,28 @@ export function CheckoutPageView() {
         throw new Error("Razorpay SDK failed to load. Please check your internet connection.");
       }
 
-      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_TkGZqDthTkR6pj";
-      const totalAmountPaise = Math.round(totals.total * 100);
+      const checkout: CreateOrderParams = {
+        items: cart, shippingAddress: address, deliveryMethod,
+        paymentMethod: `Razorpay (${paymentMethod})`, couponCode: coupon?.code || null,
+        guestEmail: user?.email || null,
+      };
+      const intent = await OrderService.preparePayment(checkout);
+      if (intent.amount !== Math.round(finalTotal * 100)) {
+        throw new Error("Checkout prices changed. Refresh the page to review the new total before paying.");
+      }
 
       const options = {
-        key: razorpayKey,
-        amount: totalAmountPaise,
-        currency: "INR",
+        key: intent.keyId,
+        order_id: intent.orderId,
+        amount: intent.amount,
+        currency: intent.currency,
         name: "Flora Fusion",
         description: "Plants, Pots & Greenery Order",
         image: "/assets/logo.png",
         prefill: {
           name: address.fullName,
           contact: address.phone,
-          email: user?.email || "customer@florafusion.com",
+          ...(user?.email ? { email: user.email } : {}),
         },
         theme: {
           color: "#173F2B",
@@ -164,18 +204,17 @@ export function CheckoutPageView() {
         },
         handler: async (response: any) => {
           try {
-            const paymentId = response.razorpay_payment_id;
-            const newOrder = await OrderService.createOrder({
-              items: cart,
-              shippingAddress: address,
-              deliveryMethod,
-              paymentMethod: `Razorpay (${paymentMethod})`,
-              paymentReference: paymentId,
-              couponCode: coupon?.code || null,
-            });
+            const paidCheckout: CreateOrderParams = { ...checkout,
+              paymentReference: response.razorpay_payment_id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpaySignature: response.razorpay_signature,
+            };
+            setPendingPayment(paidCheckout);
+            const newOrder = await OrderService.createOrder(paidCheckout);
 
             addOrder(newOrder);
             clearCart();
+            setPendingPayment(null);
             addToast(`Payment verified! Order ${newOrder.orderId} placed successfully. 🎉`, "success");
             router.push(`/account/orders/${newOrder.orderId}`);
           } catch (err: any) {
@@ -578,7 +617,7 @@ export function CheckoutPageView() {
                 </div>
 
                 {/* Test Mode Helper Banner */}
-                {(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_TkGZqDthTkR6pj").startsWith("rzp_test_") && (
+                {(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").startsWith("rzp_test_") && (
                   <div
                     style={{
                       marginTop: "10px",
@@ -635,6 +674,8 @@ export function CheckoutPageView() {
               >
                 {isSubmitting
                   ? "Securing Order..."
+                  : pendingPayment
+                  ? "Retry order confirmation"
                   : step === 3
                   ? paymentMethod === "COD"
                     ? `Place Order (COD - ₹${finalTotal}) 🌿`

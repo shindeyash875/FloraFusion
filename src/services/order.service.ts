@@ -62,34 +62,41 @@ export interface CreateOrderParams {
   couponCode: string | null;
   guestEmail?: string | null;
   paymentReference?: string | null;
+  razorpayOrderId?: string | null;
+  razorpaySignature?: string | null;
+}
+
+function checkoutPayload(params: CreateOrderParams) {
+  return {
+    items: params.items.map(item => ({ productId: resolveProductId(item.id, item.slug), quantity: item.quantity })),
+    shippingAddress: {
+      name: params.shippingAddress.fullName, phone: params.shippingAddress.phone,
+      address: params.shippingAddress.addressLine2
+        ? `${params.shippingAddress.addressLine1}, ${params.shippingAddress.addressLine2}` : params.shippingAddress.addressLine1,
+      city: params.shippingAddress.city, state: params.shippingAddress.state, pincode: params.shippingAddress.pincode,
+    },
+    paymentMethod: params.paymentMethod, deliveryMethod: params.deliveryMethod, couponCode: params.couponCode || null,
+    guestEmail: params.guestEmail || null, paymentReference: params.paymentReference || null,
+    razorpayOrderId: params.razorpayOrderId || null, razorpaySignature: params.razorpaySignature || null,
+  };
 }
 
 export const OrderService = {
+  async validateCheckout(items: CartItem[], couponCode: string | null, deliveryMethod: "Standard" | "Express") {
+    return apiFetch<{ valid: boolean; subtotal: number; shipping: number; discount: number; total: number; errors: string[] }>("orders/validate", {
+      method: "POST", body: JSON.stringify({ items: items.map(item => ({ productId: resolveProductId(item.id, item.slug), quantity: item.quantity })), couponCode, deliveryMethod }),
+    });
+  },
+  async preparePayment(params: CreateOrderParams): Promise<{ orderId: string; amount: number; currency: string; keyId: string }> {
+    if (!IS_BACKEND_CONFIGURED) throw new Error("Connect the backend before using online payments.");
+    return apiFetch("orders/payment-intent", { method: "POST", body: JSON.stringify(checkoutPayload(params)) });
+  },
   /**
    * Create and format a new nursery order with authoritative stock & price validation
    */
   async createOrder(params: CreateOrderParams): Promise<Order> {
     if (IS_BACKEND_CONFIGURED) {
-      const payload = {
-        items: params.items.map((item) => ({
-          productId: resolveProductId(item.id, item.slug),
-          quantity: item.quantity,
-        })),
-        shippingAddress: {
-          name: params.shippingAddress.fullName,
-          phone: params.shippingAddress.phone,
-          address: params.shippingAddress.addressLine2
-            ? `${params.shippingAddress.addressLine1}, ${params.shippingAddress.addressLine2}`
-            : params.shippingAddress.addressLine1,
-          city: params.shippingAddress.city,
-          state: params.shippingAddress.state,
-          pincode: params.shippingAddress.pincode,
-        },
-        paymentMethod: params.paymentMethod,
-        couponCode: params.couponCode || null,
-        guestEmail: params.guestEmail || null,
-        paymentReference: params.paymentReference || null,
-      };
+      const payload = checkoutPayload(params);
 
       const backendRes = await apiFetch<any>("orders", {
         method: "POST",
