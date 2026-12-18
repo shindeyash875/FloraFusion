@@ -222,7 +222,7 @@ function VerifyEmailForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="srushti.h.kale2004@gmail.com"
+              placeholder="owner@example.com"
               required
               style={{
                 width: "100%",

@@ -21,7 +21,7 @@ export function AdminCampaignPreviewModal({
   onTrigger,
 }: AdminCampaignPreviewModalProps) {
   const [actionLoading, setActionLoading] = useState(false);
-  const [testEmailInput, setTestEmailInput] = useState("srushti.h.kale2004@gmail.com");
+  const [testEmailInput, setTestEmailInput] = useState("owner@example.com");
 
   if (!isOpen) return null;
 

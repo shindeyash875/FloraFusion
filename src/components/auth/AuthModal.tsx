@@ -751,7 +751,7 @@ export function AuthModal() {
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <button
                   type="button"
-                  onClick={() => fillQuick("srushti@florafusion.com")}
+                  onClick={() => fillQuick("yash@florafusion.com")}
                   style={{
                     fontSize: "0.75rem",
                     padding: "6px 10px",
@@ -763,7 +763,7 @@ export function AuthModal() {
                     fontWeight: 500,
                   }}
                 >
-                  🌱 Customer (Srushti)
+                  🌱 Customer (Yash)
                 </button>
                 <button
                   type="button"
@@ -937,7 +937,7 @@ export function AuthModal() {
                   required
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  placeholder="e.g. Srushti Kale"
+                  placeholder="e.g. Yash Shinde"
                   style={{
                     width: "100%",
                     padding: "11px 14px",
@@ -1114,7 +1114,7 @@ export function AuthModal() {
                   required
                   value={targetEmail}
                   onChange={(e) => setTargetEmail(e.target.value)}
-                  placeholder="srushti.h.kale2004@gmail.com"
+                  placeholder="owner@example.com"
                   style={{
                     width: "100%",
                     padding: "10px 14px",

@@ -26,7 +26,7 @@ export function AdminCampaignModal({
     couponCode: "",
     targetCategory: "all",
     testMode: true,
-    testRecipient: "srushti.h.kale2004@gmail.com",
+    testRecipient: "owner@example.com",
   });
 
   const [saving, setSaving] = useState(false);
@@ -41,7 +41,7 @@ export function AdminCampaignModal({
         couponCode: campaignToEdit.couponCode || "",
         targetCategory: campaignToEdit.targetCategory || "all",
         testMode: campaignToEdit.testMode,
-        testRecipient: campaignToEdit.testRecipient || "srushti.h.kale2004@gmail.com",
+        testRecipient: campaignToEdit.testRecipient || "owner@example.com",
       });
     } else {
       setForm({
@@ -51,7 +51,7 @@ export function AdminCampaignModal({
         couponCode: coupons.length > 0 ? coupons[0].code : "",
         targetCategory: "all",
         testMode: true,
-        testRecipient: "srushti.h.kale2004@gmail.com",
+        testRecipient: "owner@example.com",
       });
     }
     setError(null);
@@ -322,7 +322,7 @@ export function AdminCampaignModal({
                   type="email"
                   value={form.testRecipient || ""}
                   onChange={(e) => setForm({ ...form, testRecipient: e.target.value })}
-                  placeholder="srushti.h.kale2004@gmail.com"
+                  placeholder="owner@example.com"
                   style={{
                     width: "100%",
                     padding: "8px 12px",

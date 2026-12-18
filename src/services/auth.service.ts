@@ -400,12 +400,12 @@ export const AuthService = {
 
         // Fallback for demo test accounts and browser storage so users are never locked out during cloud cold starts
         if (typeof window !== "undefined") {
-          if (cleanEmail === "srushti@florafusion.com" && password === "Password@123") {
-            const token = "mock_jwt_srushti_" + Date.now();
+          if (cleanEmail === "yash@florafusion.com" && password === "Password@123") {
+            const token = "mock_jwt_yash_" + Date.now();
             const user: AuthUser = {
               id: "22222222-2222-2222-2222-222222222222",
-              email: "srushti@florafusion.com",
-              name: "Srushti Kale",
+              email: "yash@florafusion.com",
+              name: "Yash Shinde",
               role: "CUSTOMER",
               phone: "+91 9123456780",
               emailVerified: true,
